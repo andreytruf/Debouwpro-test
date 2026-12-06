@@ -82,3 +82,19 @@ test("current website uses no application cookies, browser storage or external p
   expect(external).toEqual([]);
   await context.close();
 });
+
+test("privacy notice is readable and dismissible without storage", async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of ["/", "/energy/tesla/"]) {
+    await page.goto(route);
+    const notice = page.getByRole("complementary", { name: "Cookies en privacy", exact: true });
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expect(notice.getByRole("link")).toHaveAttribute("href", "/cookies/");
+    const close = notice.getByRole("button", { name: "Cookiemelding sluiten" });
+    await close.focus();
+    await page.keyboard.press("Enter");
+    await expect(notice).toHaveCount(0);
+    expect(await context.cookies()).toEqual([]);
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  }
+});

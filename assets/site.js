@@ -57,3 +57,19 @@ if (
     .querySelectorAll(".reveal")
     .forEach((element) => observer.observe(element));
 }
+
+/* Informational only: closing the notice does not store a preference. */
+const privacyNotice = document.createElement("aside");
+privacyNotice.className = "privacy-notice";
+privacyNotice.setAttribute("aria-label", "Cookies en privacy");
+privacyNotice.innerHTML = `
+  <div>
+    <a href="/cookies/">Cookies en privacy</a>
+    <p>Kleine druppels, belangrijk voor je privacy. We gebruiken geen trackingcookies.</p>
+  </div>
+  <button type="button" aria-label="Cookiemelding sluiten">×</button>
+`;
+privacyNotice.querySelector("button").addEventListener("click", () => {
+  privacyNotice.remove();
+});
+document.body.append(privacyNotice);
