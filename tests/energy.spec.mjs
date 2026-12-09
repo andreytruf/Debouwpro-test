@@ -160,3 +160,24 @@ test("corporate homepage links to the existing Energy landing", async ({
   await expect(page).toHaveURL(/\/energy\/?$/);
   await expect(page.locator("#energy-title")).toBeVisible();
 });
+
+test("home battery safety guide distinguishes output, installation and insurance", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/energy/ecoflow");
+  await page.getByRole("link", { name: /aansluit- en verzekeringscheck/ }).click();
+  await expect(page).toHaveURL(/\/energy\/?#thuisbatterij-veilig$/);
+  const guide = page.locator("#thuisbatterij-veilig");
+  await expect(guide.getByRole("heading", { name: /veilig aangesloten/ })).toBeVisible();
+  await expect(guide).toContainText("tot en met 800 W");
+  await expect(guide).toContainText("IEC 62619");
+  await expect(guide).toContainText("maximaal uitgangsvermogen");
+  await expect(guide).toContainText("Je eigen polis kan afwijken.");
+  await guide.locator("summary").click();
+  await expect(guide.getByRole("link", { name: "Energieleveren.nl" })).toBeVisible();
+  await expect(guide.getByRole("link", { name: /Interpolis:/ })).toHaveAttribute(
+    "href",
+    "https://www.interpolis.nl/verzekeren/woonverzekering/thuisbatterij",
+  );
+});
